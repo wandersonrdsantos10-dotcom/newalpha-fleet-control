@@ -1,7 +1,8 @@
+
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 
-export async function createServerSupabase() {
+export async function createClient() {
   const store = await cookies();
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -12,12 +13,11 @@ export async function createServerSupabase() {
       getAll() {
         return store.getAll();
       },
-
       setAll(
         values: {
           name: string;
           value: string;
-          options?: Parameters<typeof store.set>[2];
+          options?: any;
         }[]
       ) {
         try {
@@ -25,7 +25,7 @@ export async function createServerSupabase() {
             store.set(name, value, options);
           });
         } catch {
-          // Ignora alterações de cookies em componentes somente de leitura.
+          // Os cookies podem não ser alteráveis em Server Components.
         }
       },
     },
