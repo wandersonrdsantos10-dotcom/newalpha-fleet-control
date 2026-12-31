@@ -1,0 +1,1 @@
+export default function Page(){return <div className="content"><div className="eyebrow">INTELIGÊNCIA</div><h1 className="page-title">Relatórios</h1><p className="muted">Consumo, despesas, pedágios, viagens, motoristas e veículos.</p><div className="card empty">Relatórios serão habilitados após a integração e validação dos dados.</div></div>}
