@@ -13,10 +13,24 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const supabase = createClient();
+    let active = true;
 
     async function checkAccess() {
       try {
         const { data: { user }, error } = await supabase.auth.getUser();
+
+        if (!active) return;
+
+        // Ausência de sessão significa que o usuário precisa fazer login.
+        if (
+          !user &&
+          (!error ||
+            error.name === 'AuthSessionMissingError' ||
+            error.message.includes('Auth session missing'))
+        ) {
+          router.replace('/login');
+          return;
+        }
 
         if (error) {
           setMessage('Erro de autenticação: ' + error.message);
@@ -35,6 +49,8 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
           .eq('id', user.id)
           .single();
 
+        if (!active) return;
+
         if (profileError) {
           setMessage('Erro ao consultar perfil: ' + profileError.message);
           setLoading(false);
@@ -49,16 +65,23 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 
         setAuthorized(true);
         setLoading(false);
-      } catch (error) {
+      } catch {
+        if (!active) return;
         setMessage('Erro inesperado ao verificar acesso.');
         setLoading(false);
       }
     }
 
     checkAccess();
+
+    return () => {
+      active = false;
+    };
   }, [router]);
 
-  if (loading) return <div style={{ padding: 40 }}>Verificando acesso...</div>;
+  if (loading) {
+    return <div style={{ padding: 40 }}>Verificando acesso...</div>;
+  }
 
   if (message) {
     return (
